@@ -17,6 +17,10 @@
     "interactive-slides": {
       "tag_prefix": "interactive-slides-v",
       "manifest": "plugins/interactive-slides/.codex-plugin/plugin.json"
+    },
+    "reverse-prompting": {
+      "tag_prefix": "reverse-prompting-v",
+      "manifest": "plugins/reverse-prompting/.codex-plugin/plugin.json"
     }
   },
   "required_public_release_files": [

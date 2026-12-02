@@ -1,0 +1,13 @@
+{
+  "name": "hyexe-agent-workflow-kit",
+  "owner": {
+    "name": "HYEXEN"
+  },
+  "description": "Claude Code plugins from HYEXE Agent Workflow Kit.",
+  "plugins": [
+    {
+      "name": "reverse-prompting",
+      "source": "./plugins/reverse-prompting"
+    }
+  ]
+}

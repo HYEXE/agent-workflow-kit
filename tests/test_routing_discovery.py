@@ -14,6 +14,13 @@ import eval_routing  # noqa: E402
 
 
 class RoutingDiscoveryTests(unittest.TestCase):
+    def test_historical_dataset_does_not_claim_new_skill_coverage(self) -> None:
+        cases = eval_routing.load_jsonl(ROOT / "tests/skill-routing-2026-09-04.jsonl")
+        failures = eval_routing.validate_cases(cases)
+        self.assertTrue(any("reverse-prompting: needs at least 5" in item for item in failures))
+        self.assertEqual(eval_routing.validate_cases(cases, historical=True), [])
+        self.assertEqual(eval_routing.validate_cases(eval_routing.load_jsonl(eval_routing.DEFAULT_CASES)), [])
+
     def test_known_skills_are_discovered_from_marketplace_plugins(self) -> None:
         expected = {
             path.parent.name

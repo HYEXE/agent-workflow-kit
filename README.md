@@ -1,6 +1,11 @@
-# Codex Plugins
+# HYEXE Agent Workflow Kit
 
-한국어 중심의 Codex skills-only 플러그인을 독립적으로 관리하는 모노레포입니다.
+[English](README.en.md) · [빠른 시작](#빠른-시작) · [Reverse Prompting 가이드](plugins/reverse-prompting/README.md)
+
+프롬프트 작성, UI 설계와 구현, 인터랙티브 발표 제작을 위한 오픈소스 에이전트 스킬 모음입니다. 필요한 플러그인만 독립적으로 설치할 수 있습니다. Reverse Prompting은 Codex, Claude Code, Antigravity에서 하나의 스킬을 공유합니다.
+
+[![검증](https://github.com/HYEXE/agent-workflow-kit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/HYEXE/agent-workflow-kit/actions/workflows/validate.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 ## 포함 플러그인
 
@@ -9,12 +14,32 @@
 | `prompt-compiler` | `0.7.2` | `prompt-coach`, `prompt-compiler`, `prompt-evaluator` | 요청을 필요한 만큼 보완해 실행·검증하고 후속 변경분만 재컴파일하거나, 프롬프트만 작성·평가 |
 | `uiux-advisor` | `0.11.0` | `uiux-advisor`, `uiux-auditor`, `implement-async-ui-state`, `implement-ui-interaction`, `implement-ui-motion`, `build-data-visualization`, `build-interactive-graphics`, `compose-creative-ui`, `build-design-system` | 근거 기반 UI/UX 설계·감사, 현재 package를 인식하는 React·Vue·Svelte·Angular·Solid·Astro 스택 선택과 접근 가능한 widget 상호작용·비동기 작업 상태·모션·차트·2D·3D 그래픽·창의적 UI·디자인 시스템 구현 |
 | `interactive-slides` | `0.7.1` | `create-interactive-slides` | 제작 견적·승인·design-plan gate를 거쳐 발표문을 timeline·diagram·code walkthrough·before/after 장면과 fallback이 있는 HTML 발표로 설계·검증 |
+| `reverse-prompting` | `0.1.0` | `reverse-prompting` | 목표, 참고 결과물, 피드백을 바탕으로 새 대화에서 재사용할 수 있는 프롬프트 작성 |
+
+## 빠른 시작
+
+Reverse Prompting은 공개 `main`에서 설치할 수 있습니다. Codex에서 처음 설치할 때는 아래 명령을 사용하세요. 기존 `codex-plugins-kr` 등록이 있다면 먼저 가이드에서 등록한 채널에 맞는 절차를 확인하세요. [도구별 설치 안내](plugins/reverse-prompting/README.md)
+
+```sh
+codex plugin marketplace add HYEXE/agent-workflow-kit --ref main
+codex plugin add reverse-prompting@codex-plugins-kr
+```
+
+Codex에서 새 대화를 열고 아래 요청을 입력하세요.
+
+```text
+$reverse-prompting 팀의 주간 보고서를 작성할 프롬프트를 만들어줘.
+결과를 바꿀 질문을 하나씩 묻고, 새 대화에 붙여 넣을 프롬프트를 완성해줘.
+```
+
+[영문 예제](docs/reverse-prompting.en.md)에서는 좋은 결과물의 구조를 다음 요청에 재사용하는 과정을 설명합니다. 기존 세 Codex 플러그인의 고정 버전은 [stable 설치 명령](#github-marketplace-설치-채널)을 사용하세요.
 
 ## 구조
 
 ```text
-codex-plugins/
+agent-workflow-kit/
 ├── .agents/plugins/marketplace.json
+├── .claude-plugin/marketplace.json
 ├── .github/workflows/
 │   ├── live-eval.yml
 │   ├── release.yml
@@ -23,7 +48,8 @@ codex-plugins/
 ├── docs/
 │   ├── history/
 │   ├── plugin-updates.md
-│   └── releases.md
+│   ├── releases.md
+│   └── reverse-prompting.en.md
 ├── evals/live-eval-policy.json
 ├── plugins/
 │   ├── prompt-compiler/
@@ -44,10 +70,15 @@ codex-plugins/
 │   │       ├── implement-ui-motion/
 │   │       ├── uiux-advisor/
 │   │       └── uiux-auditor/
-│   └── interactive-slides/
-│       ├── .codex-plugin/{plugin.json,quality-gates.json}
-│       ├── CHANGELOG.md
-│       └── skills/create-interactive-slides/
+│   ├── interactive-slides/
+│   │   ├── .codex-plugin/{plugin.json,quality-gates.json}
+│   │   ├── CHANGELOG.md
+│   │   └── skills/create-interactive-slides/
+│   └── reverse-prompting/
+│       ├── .codex-plugin/
+│       ├── .claude-plugin/
+│       ├── .antigravity-plugin/
+│       └── skills/reverse-prompting/
 ├── tests/
 │   ├── observations.json
 │   ├── skill-routing.jsonl
@@ -143,19 +174,20 @@ GitHub Actions는 pull request와 `main` push에서 Ubuntu·Windows·macOS 통�
 
 ## GitHub marketplace 설치 채널
 
-일반 사용자에게는 게시된 immutable repository tag를 사용하는 stable 채널을 권장합니다.
+기존 Codex 플러그인의 재현 가능한 설치에는 게시된 stable 태그를 사용합니다. 아래 예시는 `codex-plugins-v0.1.2`를 사용합니다. [전체 릴리스](https://github.com/HYEXE/agent-workflow-kit/releases)
 
 ```bash
-codex plugin marketplace add HYEXE/codex-plugins --ref codex-plugins-vX.Y.Z
+codex plugin marketplace add HYEXE/agent-workflow-kit --ref codex-plugins-v0.1.2
 codex plugin add prompt-compiler@codex-plugins-kr
 codex plugin add uiux-advisor@codex-plugins-kr
 codex plugin add interactive-slides@codex-plugins-kr
 ```
 
-다음 릴리스를 빠르게 확인하려면 `main` nightly 채널을 별도 환경에서 사용합니다.
+Reverse Prompting을 설치할 때는 공개 `main`을 사용합니다. 이 채널은 다음 릴리스의 변경을 먼저 제공합니다. [채널 전환 및 업데이트](docs/plugin-updates.md)
 
 ```bash
-codex plugin marketplace add HYEXE/codex-plugins --ref main
+codex plugin marketplace add HYEXE/agent-workflow-kit --ref main
+codex plugin add reverse-prompting@codex-plugins-kr
 ```
 
 tag 형식, release gate와 stable/nightly 운영 규칙은 [릴리스와 설치 채널](docs/releases.md)에 정리돼 있습니다.
@@ -174,16 +206,17 @@ Git marketplace를 사용하는 PC에서는 marketplace snapshot을 갱신한 �
 
 ### 업데이트 스크립트가 하는 일
 
-운영체제별 스크립트는 다음 명령을 순서대로 실행합니다.
+현재 `main`의 운영체제별 스크립트는 다음 명령을 순서대로 실행합니다. 이전 stable 태그로 설치했다면 해당 태그의 스크립트를 사용하세요.
 
 ```text
 codex plugin marketplace upgrade codex-plugins-kr
 codex plugin add prompt-compiler@codex-plugins-kr
 codex plugin add uiux-advisor@codex-plugins-kr
 codex plugin add interactive-slides@codex-plugins-kr
+codex plugin add reverse-prompting@codex-plugins-kr
 ```
 
-첫 번째 명령은 Git marketplace snapshot을 등록된 ref에서 다시 가져옵니다. `main` nightly marketplace라면 최신 commit으로 이동하지만 immutable stable tag라면 같은 snapshot을 다시 확인할 뿐 더 새 stable tag로 자동 이동하지 않습니다. 이어지는 세 명령은 각 플러그인을 다시 설치해 Codex의 설치 cache를 교체합니다. 스크립트는 현재 작업 복사본에 `git pull`을 실행하거나 manifest 버전을 자동으로 올리거나 실행 중인 Codex 작업을 다시 시작하지 않습니다.
+첫 번째 명령은 Git marketplace snapshot을 등록된 ref에서 다시 가져옵니다. `main` nightly marketplace라면 최신 commit으로 이동하지만 immutable stable tag라면 같은 snapshot을 다시 확인할 뿐 더 새 stable tag로 자동 이동하지 않습니다. 이어지는 명령은 각 플러그인을 다시 설치해 Codex의 설치 cache를 교체합니다. 스크립트는 현재 작업 복사본에 `git pull`을 실행하거나 manifest 버전을 자동으로 올리거나 실행 중인 Codex 작업을 다시 시작하지 않습니다.
 
 플러그인 소스 자체를 변경했다면 설치 전에 해당 `.codex-plugin/plugin.json`의 SemVer를 올리고 저장소 검증을 실행합니다.
 
@@ -220,15 +253,16 @@ pwsh -NoProfile -File .\scripts\update_plugins.ps1 -DryRun
 로컬 작업 복사본을 직접 테스트하려면 최초 한 번만 저장소 루트를 marketplace로 등록합니다.
 
 ```bash
-codex plugin marketplace add /absolute/path/to/codex-plugins
+codex plugin marketplace add /absolute/path/to/agent-workflow-kit
 ```
 
-그 뒤 소스가 변경될 때마다 세 플러그인을 다시 설치합니다. 로컬 marketplace에는 원격 snapshot이 없으므로 `marketplace upgrade`를 실행하지 않습니다.
+그 뒤 소스가 변경될 때마다 사용 중인 플러그인을 다시 설치합니다. 로컬 marketplace에는 원격 snapshot이 없으므로 `marketplace upgrade`를 실행하지 않습니다.
 
 ```bash
 codex plugin add prompt-compiler@codex-plugins-kr
 codex plugin add uiux-advisor@codex-plugins-kr
 codex plugin add interactive-slides@codex-plugins-kr
+codex plugin add reverse-prompting@codex-plugins-kr
 ```
 
 ### Windows 실행 정책 대응
@@ -245,6 +279,7 @@ $Codex = Get-ChildItem "$env:LOCALAPPDATA\OpenAI\Codex\bin" `
 & $Codex plugin add "prompt-compiler@codex-plugins-kr"
 & $Codex plugin add "uiux-advisor@codex-plugins-kr"
 & $Codex plugin add "interactive-slides@codex-plugins-kr"
+& $Codex plugin add "reverse-prompting@codex-plugins-kr"
 ```
 
 ### 업데이트 확인과 적용
@@ -259,7 +294,7 @@ codex plugin list
 완료 기준은 다음과 같습니다.
 
 - `codex-plugins-kr`가 의도한 Git 또는 로컬 저장소를 가리킵니다.
-- `prompt-compiler`, `uiux-advisor`, `interactive-slides`가 모두 `installed, enabled` 상태입니다.
+- 선택한 플러그인이 `installed, enabled` 상태입니다.
 - 표시된 버전이 각 플러그인의 manifest 버전과 일치합니다.
 - 저장소 작업 트리에 업데이트 과정이 만든 의도하지 않은 변경이 없습니다.
 
@@ -275,6 +310,6 @@ codex plugin list
 
 ## 프로젝트 참여와 보안
 
-- 변경을 제안하려면 [기여 안내](CONTRIBUTING.md)를 확인해 주세요.
+- 변경을 제안하려면 [기여 안내](CONTRIBUTING.md)를 확인해 주세요. 재현 가능한 설치 문제와 사용 사례도 환영합니다. [GitHub 이슈](https://github.com/HYEXE/agent-workflow-kit/issues/new/choose)
 - 보안 취약점은 공개 issue 대신 [보안 정책](SECURITY.md)의 비공개 신고 절차를 이용해 주세요.
 - 프로젝트 공간에서는 [행동 강령](CODE_OF_CONDUCT.md)을 따라 주세요.

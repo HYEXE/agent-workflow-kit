@@ -57,7 +57,7 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     return records
 
 
-def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
+def validate_cases(cases: list[dict[str, Any]], *, historical: bool = False) -> list[str]:
     failures: list[str] = []
     seen: set[str] = set()
     counts: Counter[str | None] = Counter()
@@ -116,7 +116,8 @@ def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
         if not isinstance(boundary, str) or not boundary:
             failures.append(f"{label}: missing boundary")
 
-    for skill in sorted(KNOWN_SKILLS):
+    required_skills = (set(counts) - {None}) if historical else KNOWN_SKILLS
+    for skill in sorted(required_skills):
         if counts[skill] < 5:
             failures.append(f"{skill}: needs at least 5 positive cases, got {counts[skill]}")
     if counts[None] < 3:
@@ -211,6 +212,7 @@ def main() -> int:
     subparsers.add_parser("validate", help="Validate routing case structure and coverage")
     score_parser = subparsers.add_parser("score", help="Score independently observed routing results")
     score_parser.add_argument("observed", type=Path)
+    score_parser.add_argument("--historical", action="store_true", help="Score only skills covered by a preserved historical dataset; not current coverage")
     args = parser.parse_args()
 
     try:
@@ -219,7 +221,8 @@ def main() -> int:
         print(f"ERROR: {exc}")
         return 1
 
-    failures = validate_cases(cases)
+    historical = args.command == "score" and args.historical
+    failures = validate_cases(cases, historical=historical)
     if failures:
         for failure in failures:
             print(f"ERROR: {failure}")
@@ -238,6 +241,9 @@ def main() -> int:
     except (OSError, ValueError) as exc:
         print(f"ERROR: {exc}")
         return 1
+    if historical:
+        missing = sorted(KNOWN_SKILLS - {case.get("expected_skill") for case in cases})
+        print(f"HISTORICAL SNAPSHOT ONLY; skills not observed: {', '.join(missing) or 'none'}")
     return score(cases, observed)
 
 

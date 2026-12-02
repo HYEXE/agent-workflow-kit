@@ -1,6 +1,8 @@
 # 플러그인 업데이트
 
-`codex-plugins`의 Git marketplace와 설치된 플러그인은 각 사용자 PC에 snapshot과 cache로 저장된다. 저장소에 새 커밋을 push해도 설치본은 자동으로 바뀌지 않으므로, marketplace를 갱신한 뒤 두 플러그인을 다시 설치해야 한다. 아래 업데이트 스크립트는 주로 `main` nightly 채널을 위한 것이다.
+`agent-workflow-kit`의 Git marketplace와 설치된 플러그인은 각 사용자 PC에 snapshot과 cache로 저장된다. 저장소에 새 커밋을 push해도 설치본은 자동으로 바뀌지 않으므로, marketplace를 갱신한 뒤 플러그인을 다시 설치해야 한다. 아래 업데이트 스크립트는 주로 현재 소스의 플러그인을 모두 포함하는 `main` nightly 채널을 위한 것이다.
+
+저장소 소스, marketplace가 내려받은 snapshot, Codex가 읽는 설치 cache는 서로 다른 상태다. 스크립트는 marketplace와 설치 cache를 갱신하며 현재 작업 복사본에 `git pull`을 실행하거나 manifest 버전을 자동 증가시키거나 실행 중인 작업을 재시작하지 않는다. 로컬 marketplace는 작업 복사본을 직접 가리키므로 아래 로컬 설치 절차를 사용한다.
 
 업데이트 스크립트는 다음 명령을 순서대로 실행한다.
 
@@ -8,6 +10,8 @@
 codex plugin marketplace upgrade codex-plugins-kr
 codex plugin add prompt-compiler@codex-plugins-kr
 codex plugin add uiux-advisor@codex-plugins-kr
+codex plugin add interactive-slides@codex-plugins-kr
+codex plugin add reverse-prompting@codex-plugins-kr
 ```
 
 ## 준비
@@ -17,20 +21,20 @@ Codex CLI가 설치돼 있어야 하며, marketplace는 PC마다 최초 한 번 
 업데이트 스크립트를 사용하려면 저장소를 한 번 clone한다. Git marketplace 등록은 스크립트를 실행할 사용자 작업 복사본을 만들지 않는다.
 
 ```bash
-git clone https://github.com/HYEXE/codex-plugins.git
-cd codex-plugins
+git clone https://github.com/HYEXE/agent-workflow-kit.git
+cd agent-workflow-kit
 ```
 
 재현 가능한 stable 설치는 게시된 immutable repository tag를 사용한다.
 
 ```bash
-codex plugin marketplace add HYEXE/codex-plugins --ref codex-plugins-vX.Y.Z
+codex plugin marketplace add HYEXE/agent-workflow-kit --ref codex-plugins-vX.Y.Z
 ```
 
 다음 릴리스를 확인하는 nightly 설치는 `main`을 사용한다.
 
 ```bash
-codex plugin marketplace add HYEXE/codex-plugins --ref main
+codex plugin marketplace add HYEXE/agent-workflow-kit --ref main
 ```
 
 stable marketplace는 `upgrade`만으로 다음 stable tag로 이동하지 않는다. 새 릴리스로 올릴 때는 기존 marketplace 이름과 설치 상태를 확인한 뒤 marketplace를 제거하고 새 tag로 다시 등록한 다음 플러그인을 재설치한다.
@@ -38,12 +42,13 @@ stable marketplace는 `upgrade`만으로 다음 stable tag로 이동하지 않�
 ```bash
 codex plugin marketplace list
 codex plugin marketplace remove codex-plugins-kr
-codex plugin marketplace add HYEXE/codex-plugins --ref codex-plugins-vX.Y.Z
+codex plugin marketplace add HYEXE/agent-workflow-kit --ref codex-plugins-vX.Y.Z
 codex plugin add prompt-compiler@codex-plugins-kr
 codex plugin add uiux-advisor@codex-plugins-kr
+codex plugin add interactive-slides@codex-plugins-kr
 ```
 
-제거와 재등록은 로컬 Codex marketplace 설정을 바꾸므로 의도한 이름과 tag를 확인한 뒤 실행한다.
+제거와 재등록은 로컬 Codex marketplace 설정을 바꾸므로 의도한 이름과 tag를 확인한 뒤 실행한다. 기존 stable 등록에서 Reverse Prompting을 설치하려면 같은 절차로 `--ref main`을 등록한 뒤 `codex plugin add reverse-prompting@codex-plugins-kr`를 실행한다.
 
 등록 상태는 다음 명령으로 확인한다.
 
@@ -101,6 +106,58 @@ pwsh -NoProfile -File .\scripts\update_plugins.ps1 -CodexPath "C:\absolute\path\
 
 로컬 실행 정책이 스크립트를 차단하면 조직 정책을 우회하지 말고 관리자에게 허용된 실행 방법을 확인한다.
 
+## 로컬 marketplace 업데이트
+
+로컬 작업 복사본을 직접 테스트하려면 최초 한 번만 저장소 루트를 marketplace로 등록합니다.
+
+```bash
+codex plugin marketplace add /absolute/path/to/agent-workflow-kit
+```
+
+그 뒤 소스가 변경될 때마다 사용 중인 플러그인을 다시 설치합니다. 다음 명령은 로컬 checkout에서 해당 플러그인을 바로 설치합니다.
+
+```bash
+codex plugin add prompt-compiler@codex-plugins-kr
+codex plugin add uiux-advisor@codex-plugins-kr
+codex plugin add interactive-slides@codex-plugins-kr
+codex plugin add reverse-prompting@codex-plugins-kr
+```
+
+## Windows 실행 정책 대응
+
+조직 또는 PC의 실행 정책이 서명되지 않은 `update_plugins.ps1`을 차단하면 `-ExecutionPolicy Bypass`로 우회하지 않습니다. 대신 허용된 Codex CLI를 찾아 위 명령을 직접 실행합니다. 아래 예시의 `marketplace upgrade`는 Git marketplace에서만 필요하며, 로컬 marketplace에서는 해당 줄을 생략합니다.
+
+```powershell
+$Codex = Get-ChildItem "$env:LOCALAPPDATA\OpenAI\Codex\bin" `
+  -Recurse -Filter codex.exe |
+  Sort-Object LastWriteTime -Descending |
+  Select-Object -First 1 -ExpandProperty FullName
+
+& $Codex plugin marketplace upgrade codex-plugins-kr
+& $Codex plugin add "prompt-compiler@codex-plugins-kr"
+& $Codex plugin add "uiux-advisor@codex-plugins-kr"
+& $Codex plugin add "interactive-slides@codex-plugins-kr"
+& $Codex plugin add "reverse-prompting@codex-plugins-kr"
+```
+
+## 업데이트 확인과 적용
+
+설치 후 marketplace 경로와 플러그인 상태를 확인합니다.
+
+```bash
+codex plugin marketplace list
+codex plugin list
+```
+
+완료 기준은 다음과 같습니다.
+
+- `codex-plugins-kr`가 의도한 Git 또는 로컬 저장소를 가리킵니다.
+- 선택한 플러그인이 `installed, enabled` 상태입니다. 스크립트로 현재 개발 소스의 플러그인을 모두 갱신했다면 [현재 소스의 버전 표](../README.md#포함-플러그인)에 있는 항목이 모두 표시됩니다.
+- 표시된 버전이 설치한 Git ref 또는 로컬 소스의 해당 플러그인 manifest 버전과 일치합니다.
+- 저장소 작업 트리에 업데이트 과정이 만든 의도하지 않은 변경이 없습니다.
+
+이미 열려 있던 작업은 이전 plugin snapshot을 계속 사용할 수 있습니다. 설치 또는 업데이트 후에는 Codex를 재시작하거나 새 작업을 열어 변경 사항을 불러옵니다. 최초 설정, CLI 경로 지정, launchd·cron·Windows 작업 스케줄러 자동화는 [플러그인 업데이트 가이드](#주기-자동화)를 참고해 주세요.
+
 ## 주기 자동화
 
 자동 업데이트는 이후 이 저장소에 push되는 코드를 해당 PC가 신뢰하고 설치한다는 의미다. 저장소 접근 권한, 브랜치 보호와 업데이트 주기를 검토한 뒤 설정한다.
@@ -119,7 +176,7 @@ pwsh -NoProfile -File .\scripts\update_plugins.ps1 -CodexPath "C:\absolute\path\
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>/ABSOLUTE/PATH/codex-plugins/scripts/update_plugins.sh</string>
+    <string>/ABSOLUTE/PATH/agent-workflow-kit/scripts/update_plugins.sh</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
@@ -153,7 +210,7 @@ launchctl kickstart -k "gui/$(id -u)/com.hyexe.codex-plugins-update"
 `crontab -e`에서 저장소와 Codex CLI의 절대 경로를 사용한다. 다음 예시는 매주 월요일 오전 9시에 실행한다.
 
 ```cron
-0 9 * * 1 CODEX_BIN=/absolute/path/to/codex /absolute/path/to/codex-plugins/scripts/update_plugins.sh >> /tmp/codex-plugins-update.log 2>&1
+0 9 * * 1 CODEX_BIN=/absolute/path/to/codex /absolute/path/to/agent-workflow-kit/scripts/update_plugins.sh >> /tmp/codex-plugins-update.log 2>&1
 ```
 
 ### Windows: 작업 스케줄러
@@ -161,7 +218,7 @@ launchctl kickstart -k "gui/$(id -u)/com.hyexe.codex-plugins-update"
 관리할 사용자 계정의 PowerShell에서 절대 저장소 경로를 지정한다. 다음 예시는 매주 월요일 오전 9시에 실행한다.
 
 ```powershell
-$Repo = "C:\absolute\path\to\codex-plugins"
+$Repo = "C:\absolute\path\to\agent-workflow-kit"
 $Action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -File `"$Repo\scripts\update_plugins.ps1`""
 $Trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9am
 Register-ScheduledTask -TaskName "CodexPluginsUpdate" -Action $Action -Trigger $Trigger -Description "Update Codex Plugins"
@@ -175,3 +232,5 @@ Register-ScheduledTask -TaskName "CodexPluginsUpdate" -Action $Action -Trigger $
 - push 전 `python3 scripts/validate_all.py`를 실행한다.
 - 업데이트 스크립트가 성공해도 기존 작업은 이전 스킬 snapshot을 사용할 수 있으므로 Codex를 재시작하거나 새 작업을 연다.
 - 자동 업데이트 실패는 저장소 접근, 네트워크, Codex 로그인, CLI 경로와 스크립트 로그 순서로 확인한다.
+
+현재 `main`의 일괄 업데이트 스크립트는 Reverse Prompting을 포함한 4개 플러그인을 설치합니다. 등록한 marketplace도 이 구성을 포함해야 합니다. 이전 stable tag를 유지한다면 해당 tag의 스크립트 또는 위의 개별 설치 명령을 사용하세요.
