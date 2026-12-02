@@ -623,7 +623,7 @@ def main() -> int:
     routing = routing_observations.get("routing")
     if routing and isinstance(routing.get("results_path"), Path):
         run(
-            [python, str(ROUTING_EVALUATOR_PATH), "score", str(routing["results_path"])],
+            [python, str(ROUTING_EVALUATOR_PATH), "--cases", str(routing["dataset_path"]), "score", str(routing["results_path"]), "--historical"],
             ROOT,
             failures,
         )

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reverse Prompting"
+  short_description: "Turn goals and examples into reusable prompts"
+  default_prompt: "Use $reverse-prompting to ask me one question at a time and turn my idea into a reusable prompt."

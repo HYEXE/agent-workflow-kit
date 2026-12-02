@@ -1,0 +1,25 @@
+{
+  "name": "reverse-prompting",
+  "version": "0.1.0",
+  "description": "Turn goals, examples, and prior outcomes into reusable prompts through focused questions and evidence.",
+  "author": {
+    "name": "HYEXEN"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Reverse Prompting",
+    "shortDescription": "Build a reusable prompt from a goal or example",
+    "longDescription": "Clarify what matters one question at a time, or work backward from a desired result. Get a standalone prompt that preserves your decisions and makes the success criteria explicit.",
+    "developerName": "HYEXEN",
+    "category": "Productivity",
+    "capabilities": [
+      "One-question-at-a-time intent interview",
+      "Prompt design from target examples and corrections",
+      "Standalone prompts with observable checks"
+    ],
+    "defaultPrompt": [
+      "내 목표를 구체화할 질문을 한 번에 하나씩 하고, 답변으로 재사용 가능한 프롬프트를 만들어줘.",
+      "이 결과 예시의 핵심 특징을 추려 비슷한 결과를 만드는 프롬프트를 작성해줘."
+    ]
+  }
+}

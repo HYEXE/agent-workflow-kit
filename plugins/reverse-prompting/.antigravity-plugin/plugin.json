@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "reverse-prompting",
+  "displayName": "Reverse Prompting",
+  "version": "0.1.0",
+  "description": "Turn goals and reference outputs into reusable prompts through clarifying questions or example analysis.",
+  "author": {
+    "name": "HYEXEN"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/HYEXE/agent-workflow-kit"
+}

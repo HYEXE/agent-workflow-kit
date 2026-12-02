@@ -16,7 +16,7 @@
     "uiux-advisor": "0.11.0",
     "interactive-slides": "0.7.1"
   },
-  "dataset": "skill-routing.jsonl",
+  "dataset": "skill-routing-2026-09-04.jsonl",
   "dataset_sha256": "95bae0fce7ae1d13ac254318316a5f9c464ecc711c984c7c5d006580b6e08746",
   "policy_sha256": "d992ece5953606c59cd1ce8195bb87aba98b270a6b0c72fceb772f77e4824ad2",
   "case_set": "full",

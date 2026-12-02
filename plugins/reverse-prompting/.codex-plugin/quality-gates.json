@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "plugin": "reverse-prompting",
+  "skills": {
+    "reverse-prompting": {
+      "required_files": ["LICENSE", "references/worked-examples.md"],
+      "required_markers": [
+        {"path": "SKILL.md", "contains": "one consequential question per turn"},
+        {"path": "SKILL.md", "contains": "observable features"},
+        {"path": "SKILL.md", "contains": "standalone, copy-ready prompt"}
+      ]
+    }
+  },
+  "validators": [
+    {
+      "name": "portable-package",
+      "cwd": ".",
+      "argv": ["{python}", "validators/validate_portable_package.py"]
+    }
+  ]
+}
